@@ -205,7 +205,6 @@ function check_preset_ide_folders_e() {
   fi
 
   IDE_TYPE=$(get_IDE_for_intellij "$1" "$2")
-  printf 'IDE_TYPE=<%s>\n' "$IDE_TYPE" >&2
 
   if [[ "$IDE_TYPE" == "INTELLIJ" ]]; then
     echo "IntelliJ IDEA"
@@ -224,14 +223,20 @@ function check_preset_ide_folders_e() {
     return
   fi
 
-  echo "zap: $1: Unsupported IDE or Failed IDE Extraction"
+  echo "zap: $1: Unsupported IDE or Failed IDE Extraction" >&2
+  return 1
 }
 
 # Takes $1, a folder
 # Takes $2, the original folder
 function openIDE_e() {
-  # TODO: find out how to open project
-  exit 0
+  LOCAL_PARAM=$(check_preset_ide_folders_e "$1" "$2") || exit 1
+  open -g -a "$LOCAL_PARAM" "$2"
+  echo "Opening $LOCAL_PARAM"
+}
+
+function open_spotify() {
+    open -g -a "Spotify"
 }
 
 # takes no params
@@ -286,4 +291,10 @@ VALUES_LIST=("${(@f)VALUES}")
 FILE=$(user_select)
 IDE_FOLDER=$(look_for_ide_e "$FILE" ".idea")
 openIDE_e "$IDE_FOLDER" "$FILE"
+
+if ((OPEN_SPOTIFY)); then
+  open_spotify
+  echo "Opening Spotify"
+fi
+
 exit 0
