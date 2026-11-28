@@ -144,14 +144,15 @@ function look_up_recent_files() {
 # returns a IDE folder
 # dont check if folder is empty in here
 function look_for_ide_e() {
-  WORKSPACE_FOLDER=$(find "$1" -type d -name "$2")
+  WORKSPACE_FOLDER=$(find "$1" -type d -name "$2") || exit 1
 
   if [ ! -d "$WORKSPACE_FOLDER" ]; then
-      echo "zap: $WORKSPACE_FOLDER: IDE workspace is not directory?"
-      exit 1
+      echo "zap: $WORKSPACE_FOLDER: IDE workspace is not directory or doesn't exist" >&2
+      return 1
   fi
 
   echo "$WORKSPACE_FOLDER"
+  return 0
 }
 
 # Takes $1, a .idea folder
@@ -160,7 +161,7 @@ function look_for_ide_e() {
 # does not return the launcher name
 function get_IDE_for_intellij() {
   # Check misc.xml
-  MISC_XML=$(find "$1" -type f -name "misc.xml")
+  MISC_XML=$(find "$1" -type f -name "misc.xml") || exit 1
 
   # java, c/c++, python
   if [[ $(grep "project-jdk-name" "$MISC_XML") == *"JavaSDK"* ]]; then
@@ -176,9 +177,9 @@ function get_IDE_for_intellij() {
 
   # Check for .IML outside and inside for webstorm, C#, Rust
   FOLD=$(basename "$2")
-  IML_FOLDER=$(find "$1" -type f -name "$FOLD.iml")
+  IML_FOLDER=$(find "$1" -type f -name "$FOLD.iml") || exit 1
   if [ ! -z "$IML_FOLDER" ]; then
-    IML_FOLDER=$(find "$2" -type f -name "$FOLD.iml")
+    IML_FOLDER=$(find "$2" -type f -name "$FOLD.iml") || exit 1
   fi
 
   if [[ $(cat "$IML_FOLDER") == *"WEB_MODULE"* ]]; then
@@ -199,13 +200,12 @@ function get_IDE_for_intellij() {
 # Isn't in quotes so be careful
 # does not have any conditions that can exit, but look_for_ide_e can exit so this can also exit too
 function check_preset_ide_folders_e() {
-  if [[ $(basename "$1") == .vscode ]]; then
+  if [[ $(basename "$1") == ".vscode" ]]; then
       echo "Visual Studio Code"
       return
   fi
 
   IDE_TYPE=$(get_IDE_for_intellij "$1" "$2")
-  printf 'IDE_TYPE=<%s>\n' "$IDE_TYPE" >&2
 
   if [[ "$IDE_TYPE" == "INTELLIJ" ]]; then
     echo "IntelliJ IDEA"
@@ -224,13 +224,16 @@ function check_preset_ide_folders_e() {
     return
   fi
 
-  echo "zap: $1: Unsupported IDE or Failed IDE Extraction"
+  echo "zap: $1: Unsupported IDE or Failed IDE Extraction" >&2
+  return 1
 }
 
 # Takes $1, a folder
 # Takes $2, the original folder
 function openIDE_e() {
-  # TODO: find out how to open project
+  LOCAL_PARAM=$(check_preset_ide_folders_e "$1" "$2") || exit 1
+  open -g -a "$LOCAL_PARAM" "$2"
+  echo "Opening $LOCAL_PARAM"
   exit 0
 }
 
@@ -284,6 +287,7 @@ echo "Searching in: $PROJECT_HOME"
 VALUES_LIST=("${(@f)VALUES}")
 
 FILE=$(user_select)
-IDE_FOLDER=$(look_for_ide_e "$FILE" ".idea")
+IDE_FOLDER=$(look_for_ide_e "$FILE" ".idea") || exit 1
+echo "$FILE"
+echo "$IDE_FOLDER"
 openIDE_e "$IDE_FOLDER" "$FILE"
-exit 0
