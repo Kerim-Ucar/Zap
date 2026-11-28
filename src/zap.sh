@@ -234,7 +234,10 @@ function openIDE_e() {
   LOCAL_PARAM=$(check_preset_ide_folders_e "$1" "$2") || exit 1
   open -g -a "$LOCAL_PARAM" "$2"
   echo "Opening $LOCAL_PARAM"
-  exit 0
+}
+
+function open_spotify() {
+    open -g -a "Spotify"
 }
 
 # takes no params
@@ -291,3 +294,10 @@ IDE_FOLDER=$(look_for_ide_e "$FILE" ".idea") || exit 1
 echo "$FILE"
 echo "$IDE_FOLDER"
 openIDE_e "$IDE_FOLDER" "$FILE"
+
+if ((OPEN_SPOTIFY)); then
+  open_spotify
+  echo "Opening Spotify"
+fi
+
+exit 0
