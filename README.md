@@ -19,10 +19,13 @@ and will let you open the project, along with its specified IDE
 ## Setup
 ```bash
 git clone https://github.com/Kerim-Ucar/Zap
-cd your-project
+cd Zap/src
 
-# Run this before you use zap
-./zap-setup.sh <Project_Directory> # User/zap/.config
+# Make scripts executable (if needed)
+chmod +x zap-setup.sh zap.sh
+
+# Run this before you use zap (creates ~/.zap/.config)
+./zap-setup.sh <Project_Directory>
 ```
 
 ## Usage
