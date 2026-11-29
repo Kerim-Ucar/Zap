@@ -98,7 +98,7 @@ while getopts "e h v r d: n: s" opt; do
   done
 
 # validates the config incase the user does configuration and messes up.
-# This method just exits 1 if anything is wrong so i don't have to handle try catches if they even exist in this language :D
+# This method just exits 1 if anything is wrong
 function validate_variables_e() {
   if [ ! -d "$PROJECT_HOME" ]; then
     echo "zap: $PROJECT_HOME does not exist. Please Check $ZAP_CONFIG_FILE for file."
@@ -120,10 +120,11 @@ function validate_variables_e() {
 # $2 length of list (from $MAX_PROJECTS)
 # $3 sort order
 # Find searches for only directories and doesnt recurse (This would be very bad if it did)
-# Pipe into stat with -exec
-# Pipe into sed to strip the $Project_Home env
+# Pipe into stat with -exec, -exec is just piping all of find into stat
+# %Sm shows the last mod time on the file, %SB and %Sa wouldnt work they would give incorrect times
+# Pipe into sed to strip the $Project_Home env (it already says what directory your in)
 # -f formats into Strings, with the date attached
-# sort -n is for numerical sorting, -nr is numerical in reverse
+# sort -n is for numerical sorting, -nr is numerical in reverse, the num only sorts the dates
 # DOES NOT RETURN A LIST. ONE STRING WHICH IS THEN PARSED OUTSIDE <-------------- !!!!
 function look_up_recent_files() {
   if [[ "$3" == "Oldest" ]]; then
@@ -159,6 +160,8 @@ function look_for_ide_e() {
 # Takes $2, the original folder
 # returns the ide of the project
 # does not return the launcher name
+# ONE of these has to exist, Misc or the Iml, if it doesnt exist then the user did not open this
+# in a supported ide
 function get_IDE_for_intellij() {
   # Check misc.xml
   MISC_XML=$(find "$1" -type f -name "misc.xml") || exit 1
@@ -198,7 +201,7 @@ function get_IDE_for_intellij() {
 # checks presets like .idea, .vscode
 # returns the name of the launcher on macos
 # Isn't in quotes so be careful
-# does not have any conditions that can exit, but look_for_ide_e can exit so this can also exit too
+# I could  have just mashed this into the function above it but then it would be too cluttered
 function check_preset_ide_folders_e() {
   if [[ $(basename "$1") == ".vscode" ]]; then
       echo "Visual Studio Code"
