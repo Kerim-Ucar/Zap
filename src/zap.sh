@@ -294,8 +294,6 @@ VALUES_LIST=("${(@f)VALUES}")
 
 FILE=$(user_select)
 IDE_FOLDER=$(look_for_ide_e "$FILE" ".idea") || exit 1
-echo "$FILE"
-echo "$IDE_FOLDER"
 openIDE_e "$IDE_FOLDER" "$FILE"
 
 if ((OPEN_SPOTIFY)); then
