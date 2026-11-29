@@ -20,7 +20,9 @@ and will let you open the project, along with its specified IDE
 ```bash
 git clone https://github.com/Kerim-Ucar/Zap
 cd your-project
-./zap-setup.sh <Project_Directory>
+
+# Run this before you use zap
+./zap-setup.sh <Project_Directory> # User/zap/.config
 ```
 
 ## Usage
@@ -30,8 +32,8 @@ cd your-project
 ```
 
 ## Roadmap
-- [ ] Add support for more IDEs
-- [ ] Open spotify
+- [X] Add support for more IDEs
+- [X] Open spotify
 - [ ] Ability to open multiple applications at once (Custom
 - [ ] Detect IDE by language instead of IDE folder
 
